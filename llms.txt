@@ -1,0 +1,33 @@
+# @wthek/oak-middleware
+
+> Production-safe Deno & Oak error-handling middleware for `http-error-kit`.
+
+## Overview
+`@wthek/oak-middleware` wraps downstream Oak middleware in a `try/catch` and converts `KitHttpError` and `KitGeneralError` instances into structured JSON or RFC 9457 Problem Details responses.
+
+## Installation
+```bash
+npm install @wthek/oak-middleware
+```
+
+## Quick Start
+```typescript
+import { Application, Router } from "jsr:@oak/oak";
+import { NotFoundError } from "npm:http-error-kit";
+import { KitOakMiddleware } from "npm:@wthek/oak-middleware";
+
+const app = new Application();
+app.use(KitOakMiddleware({ log: true, handleUnknownErrors: true }));
+
+const router = new Router();
+router.get("/items/:id", () => {
+  throw new NotFoundError("Item not found");
+});
+
+app.use(router.routes());
+```
+
+## Safety Rules for AI Agents
+1. Register `app.use(KitOakMiddleware(...))` before `router.routes()`.
+2. Throw `http-error-kit` errors directly inside Oak route handlers.
+
