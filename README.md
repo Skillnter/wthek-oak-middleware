@@ -13,6 +13,8 @@ _Built for applications powered by [http-error-kit][http-error-kit], this middle
 [![Dependencies](https://img.shields.io/badge/dependencies-2-brightgreen.svg)](https://www.npmjs.com/package/@wthek/oak-middleware)
 [![GitHub license](https://img.shields.io/github/license/Skillnter/wthek-oak-middleware?color=brightgreen)](LICENSE)<!-- Package, Size & License --><!-- CI, Quality & Security -->
 ![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/Skillnter/wthek-oak-middleware/main.yml)
+[![Codacy Badge](https://app.codacy.com/project/badge/Coverage/006844cb6c574fd5a87bdd53136b60de)](https://app.codacy.com/gh/Skillnter/wthek-oak-middleware/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_coverage)
+[![Codacy Badge](https://app.codacy.com/project/badge/Grade/006844cb6c574fd5a87bdd53136b60de)](https://app.codacy.com/gh/Skillnter/wthek-oak-middleware/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 [![Socket Badge](https://socket.dev/api/badge/npm/package/@wthek/oak-middleware/)](https://socket.dev/npm/package/@wthek/oak-middleware/overview/)
 [![Known Vulnerabilities](https://snyk.io/test/npm/@wthek/oak-middleware/badge.svg)](https://snyk.io/test/npm/@wthek/oak-middleware)
 [![GitHub Issues](https://img.shields.io/github/issues/Skillnter/wthek-oak-middleware)](https://github.com/Skillnter/wthek-oak-middleware/issues)<!-- CI, Quality & Security -->
