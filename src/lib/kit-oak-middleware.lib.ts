@@ -1,25 +1,25 @@
-import { isKitHttpError, isKitGeneralError } from "http-error-kit";
+import { serializeKitError } from "http-error-kit";
 import type { IKitOakContext, IKitOakMiddlewareOptions } from "../interfaces";
-import {
-  logOakError,
-  applyKitOakError,
-  applyUnknownOakError,
-} from "../utils";
+import { logError, sendSerializedError } from "../utils";
 
 /**
- * Oak middleware `(ctx, next) => Promise<void>` for `http-error-kit`.
- * Register before routes with `app.use(KitOakMiddleware(...))`.
+ * Oak middleware that answers `KitHttpError` and `KitGeneralError` with their
+ * status, headers and body (Problem Details when it's on). Register it first,
+ * so it wraps everything after it.
  *
- * @param {IKitOakMiddlewareOptions} [options] Optional middleware configuration.
- * @returns {Function} Oak-compatible async middleware function.
+ * Other errors are rethrown for Oak to answer, unless `handleUnknownErrors` is
+ * on. Errors thrown after the response was sent are rethrown too.
+ *
+ * @param {IKitOakMiddlewareOptions} [options] - Optional configuration.
+ * @returns {Function} Oak middleware `(ctx, next) => Promise<void>`.
  *
  * @example
  * ```typescript
- * import { Application } from "jsr:@oak/oak";
- * import { KitOakMiddleware } from "npm:@wthek/oak-middleware";
+ * import { Application } from "@oak/oak";
+ * import { KitOakMiddleware } from "@wthek/oak-middleware";
  *
  * const app = new Application();
- * app.use(KitOakMiddleware({ log: true, handleUnknownErrors: true }));
+ * app.use(KitOakMiddleware({ handleUnknownErrors: true }));
  * ```
  */
 export function KitOakMiddleware<
@@ -33,18 +33,11 @@ export function KitOakMiddleware<
     try {
       await next();
     } catch (error) {
-      logOakError(error, log, ctx);
-
-      if (isKitHttpError(error) || isKitGeneralError(error)) {
-        applyKitOakError(ctx, error);
-        return;
-      }
-
-      if (!handleUnknownErrors) {
-        throw error;
-      }
-
-      applyUnknownOakError(ctx);
+      logError(error, ctx, log);
+      if (ctx.response.writable === false) throw error;
+      const out = serializeKitError(error, { handleUnknownErrors });
+      if (!out) throw error;
+      sendSerializedError(ctx, out);
     }
   };
 }

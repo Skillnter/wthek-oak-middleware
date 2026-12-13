@@ -7,5 +7,4 @@ coverage/
 *.tgz
 .env
 package-lock.json
-.npmrc
 *.tsbuildinfo

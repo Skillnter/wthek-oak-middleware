@@ -1,7 +1,2 @@
-export {
-  logOakError,
-  isProblemDetailsPayload,
-  applyKitOakError,
-  applyUnknownOakError,
-} from "./oak-error-helpers.util";
-
+export { logError } from "./log-error.util";
+export { sendSerializedError } from "./send-serialized-error.util";
