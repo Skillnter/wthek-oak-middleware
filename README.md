@@ -77,6 +77,8 @@ npx jsr add @oak/oak
 npm install @wthek/oak-middleware http-error-kit
 ```
 
+> **npm 12 or later:** add `allow-remote=root` to the project's `.npmrc` before `npx jsr add`: JSR serves its packages from `npm.jsr.io`, and npm 12 refuses tarballs from another host by default (`EALLOWREMOTE`).
+
 > **Peer dependency:** install `http-error-kit` 2.x next to this package, as above. Your app and this package then share one copy of the kit, including its formatter configuration.
 
 ## Usage

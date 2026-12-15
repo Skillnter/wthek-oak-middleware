@@ -13,6 +13,8 @@ deno add jsr:@oak/oak npm:@wthek/oak-middleware npm:http-error-kit
 npx jsr add @oak/oak && npm install @wthek/oak-middleware http-error-kit
 ```
 
+With npm 12 or later, add `allow-remote=root` to the project's `.npmrc` before `npx jsr add`: JSR serves its packages from `npm.jsr.io`, and npm 12 refuses tarballs from another host by default (`EALLOWREMOTE`).
+
 ## Quick Start
 ```typescript
 import { Application, Router } from "@oak/oak";
