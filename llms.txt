@@ -1,33 +1,54 @@
 # @wthek/oak-middleware
 
-> Production-safe Deno & Oak error-handling middleware for `http-error-kit`.
+> Oak error-handling middleware for `http-error-kit` 2.x. Deno and Node.js.
 
 ## Overview
-`@wthek/oak-middleware` wraps downstream Oak middleware in a `try/catch` and converts `KitHttpError` and `KitGeneralError` instances into structured JSON or RFC 9457 Problem Details responses.
+`@wthek/oak-middleware` answers `http-error-kit` errors (`KitHttpError`, `KitGeneralError`) thrown in Oak routes and middleware with the error's status code, headers and JSON body. Problem Details bodies are sent as `application/problem+json`. With `handleUnknownErrors`, other errors are answered too: a 4xx `status` (Oak's `ctx.throw(400)`, `ctx.assert`, a bad JSON body) is kept, anything else becomes a 500 that reveals nothing. Errors it doesn't answer, and errors after the response was sent, are rethrown to Oak. `KitOakNotFoundHandler()` answers unknown routes with a kit 404.
 
 ## Installation
 ```bash
-npm install @wthek/oak-middleware
+# Deno
+deno add jsr:@oak/oak npm:@wthek/oak-middleware npm:http-error-kit
+# Node.js
+npx jsr add @oak/oak && npm install @wthek/oak-middleware http-error-kit
 ```
 
 ## Quick Start
 ```typescript
-import { Application, Router } from "jsr:@oak/oak";
-import { NotFoundError } from "npm:http-error-kit";
-import { KitOakMiddleware } from "npm:@wthek/oak-middleware";
+import { Application, Router } from "@oak/oak";
+import { KitOakMiddleware, KitOakNotFoundHandler } from "@wthek/oak-middleware";
+import { BadRequestError } from "http-error-kit";
 
 const app = new Application();
 app.use(KitOakMiddleware({ log: true, handleUnknownErrors: true }));
+app.use(KitOakNotFoundHandler());
 
 const router = new Router();
-router.get("/items/:id", () => {
-  throw new NotFoundError("Item not found");
+router.get("/api/users", () => {
+  throw new BadRequestError("Query parameter missing");
 });
-
 app.use(router.routes());
+app.use(router.allowedMethods());
+
+await app.listen({ port: 8000 });
 ```
 
-## Safety Rules for AI Agents
-1. Register `app.use(KitOakMiddleware(...))` before `router.routes()`.
-2. Throw `http-error-kit` errors directly inside Oak route handlers.
+## API Reference
 
+### `KitOakMiddleware(options?: IKitOakMiddlewareOptions)`
+Returns an Oak middleware `(ctx, next) => Promise<void>`. Register it first with `app.use()`.
+Writes the result of `serializeKitError()` to `ctx.response`: status, headers (`WWW-Authenticate`, `Allow`, `Retry-After`, ...), `Content-Type` (`application/json` or `application/problem+json`) and the JSON body. Headers already on the response are kept.
+
+#### Options (`IKitOakMiddlewareOptions`)
+- `log` (`boolean | ((error: unknown, ctx: IKitOakContext) => void)`, default: `false`):
+  When `true`, logs via `console.error`. When a function is provided, calls it with the error and the context.
+- `handleUnknownErrors` (`boolean`, default: `false`):
+  When `true`, answers errors that aren't kit errors: a 4xx `status` is kept (with its message when `expose` is true), anything else is a 500 "Internal Server Error" (Problem Details when that is on). When `false`, they are rethrown to Oak.
+
+### `KitOakNotFoundHandler()`
+Returns a middleware that, after the downstream middleware ran, throws `new NotFoundError(undefined, undefined, ctx.request.url.pathname)` when the status is still 404 and there is no body. Register it right after `KitOakMiddleware`, before the routes.
+
+## Safety Rules for AI Agents
+1. Register `app.use(KitOakMiddleware(...))` first, then `app.use(KitOakNotFoundHandler())`, then the routes.
+2. Throw errors from `http-error-kit` (e.g., `throw new NotFoundError(...)`) inside handlers; set extra response headers with `.setHeader(name, value)`.
+3. Use `handleUnknownErrors: true` in production so every error gets a JSON body.
